@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0e0b">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="মাস অনুযায়ী বাজারের লিস্ট, প্রতিদিনের খরচ আর মাস শেষের হিসাব">
+<title>বাজার হিসাব</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ====== মোবাইল বটম নেভিগেশন ====== -->
+<nav class="nav" aria-label="প্রধান নেভিগেশন">
+  <button data-view="home" class="active"><i data-icon="home"></i><span>হোম</span></button>
+  <button data-view="plan"><i data-icon="list"></i><span>লিস্ট</span></button>
+  <button class="nav-add" id="addBtn" aria-label="নতুন বাজার যোগ করুন"><i data-icon="plus"></i></button>
+  <button data-view="report"><i data-icon="chart"></i><span>রিপোর্ট</span></button>
+  <button data-view="settings"><i data-icon="settings"></i><span>সেটিংস</span></button>
+</nav>
+
+<div class="shell">
+  <header class="top">
+    <div class="top-l">
+      <span class="badge" id="viewBadge">ড্যাশবোর্ড</span>
+      <h1 id="greetTitle">শুভেচ্ছা</h1>
+      <p id="greetSub"></p>
+    </div>
+    <div class="top-r">
+      <div class="month-seg">
+        <button id="prevMonth" aria-label="আগের মাস"><i data-icon="chevL"></i></button>
+        <b id="monthLabel">—</b>
+        <button id="nextMonth" aria-label="পরের মাস"><i data-icon="chevR"></i></button>
+      </div>
+      <button class="icon-btn" id="thisMonthBtn" title="এই মাসে ফিরুন" aria-label="এই মাসে ফিরুন"><i data-icon="refresh"></i></button>
+      <button class="avatar-btn" data-goto="profile" aria-label="প্রোফাইল"><span class="avatar" data-avatar></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====== ড্যাশবোর্ড ====== -->
+    <section id="view-home" class="view active">
+      <div id="nudge"></div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="panel" id="budgetPanel"></div>
+      <div class="home-cols">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>দিন অনুযায়ী বাজার</h3><p>এই মাসে কবে কত টাকার বাজার হলো</p></div>
+            <button class="link-lime" data-add>＋ যোগ করুন</button>
+          </div>
+          <div class="panel-body" id="dayList"></div>
+        </div>
+        <div class="side">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>কোন খাতে খরচ</h3><p>ক্যাটাগরি অনুযায়ী</p></div>
+              <button class="link-lime" data-goto="report">রিপোর্ট →</button>
+            </div>
+            <div class="panel-body" id="catMini"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>কেনাকাটার লিস্ট</h3><p>যা এখনো কেনা বাকি</p></div>
+              <button class="link-lime" data-goto="plan">সব দেখুন →</button>
+            </div>
+            <div class="panel-body" id="planMini"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== লিস্ট ====== -->
+    <section id="view-plan" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h3>এই মাসের লিস্ট</h3><p>বাজার সেভ করলে লিস্টের আইটেমে নিজে থেকেই টিক পড়বে</p></div>
+          <span class="pill lime" id="planPill"></span>
+        </div>
+        <div class="panel-body">
+          <form id="planForm" class="plan-form">
+            <input id="planName" placeholder="আইটেম, যেমন: চাল" list="itemSuggest" required>
+            <input id="planQty" placeholder="পরিমাণ">
+            <button class="btn lime icon-only" type="submit" aria-label="যোগ করুন"><i data-icon="plus"></i></button>
+          </form>
+          <div id="planProgress"></div>
+          <ul id="planList" class="plan-list"></ul>
+          <div class="chip-row">
+            <button class="chip" id="templatePlan">＋ মাসিক বাজারের তালিকা</button>
+            <button class="chip" id="copyPrevPlan">↺ আগের মাসের লিস্ট</button>
+            <button class="chip danger" id="clearDonePlan">কেনা আইটেম সরান</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== রিপোর্ট ====== -->
+    <section id="view-report" class="view"><div id="reportBox"></div></section>
+
+    <!-- ====== প্রোফাইল ====== -->
+    <section id="view-profile" class="view">
+      <div class="prof-grid">
+        <div class="panel prof-card">
+          <div class="prof-cover"></div>
+          <div class="prof-avatar-wrap">
+            <span class="avatar xl" data-avatar></span>
+            <label class="cam-btn" aria-label="ছবি দিন"><i data-icon="camera"></i><input type="file" id="photoInput" accept="image/*" hidden></label>
+          </div>
+          <h2 id="profName">আপনার নাম</h2>
+          <p id="profFamily" class="muted"></p>
+          <button class="link-muted" id="removePhoto" hidden>ছবি সরান</button>
+          <div class="prof-stats" id="profStats"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h3>প্রোফাইলের তথ্য</h3><p>এই তথ্য শুধু আপনার ফোনেই থাকে</p></div></div>
+          <form class="panel-body" id="profileForm">
+            <label class="field"><span>আপনার নাম</span><input id="pfName" placeholder="যেমন: রাকিব হাসান" maxlength="40"></label>
+            <label class="field"><span>পরিবার / মেসের নাম</span><input id="pfFamily" placeholder="যেমন: হাসান পরিবার" maxlength="40"></label>
+            <div class="field-2">
+              <label class="field"><span>সদস্য সংখ্যা</span><input id="pfMembers" inputmode="numeric" placeholder="৪"></label>
+              <label class="field"><span>এলাকা (ঐচ্ছিক)</span><input id="pfArea" placeholder="যেমন: মিরপুর, ঢাকা" maxlength="40"></label>
+            </div>
+            <p class="hint">সদস্য সংখ্যা দিলে রিপোর্টে "জনপ্রতি খরচ" দেখাবে।</p>
+            <button class="btn lime big" type="submit">প্রোফাইল সেভ করুন</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== সেটিংস ====== -->
+    <section id="view-settings" class="view">
+      <div class="set-grid">
+        <div class="panel">
+          <div class="panel-head"><div><h3>মাসিক বাজেট</h3><p>এই মাসে কত টাকার মধ্যে বাজার করতে চান?</p></div></div>
+          <form class="panel-body" id="budgetForm">
+            <div class="plan-form">
+              <div class="money-input"><span>৳</span><input id="budgetInput" inputmode="numeric" placeholder="১৫০০০"></div>
+              <button class="btn lime" type="submit">সেভ</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="budgetDefault"><i></i>সব মাসের জন্য এই বাজেট</label>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h3>ডাটা ব্যাকআপ</h3><p>সব হিসাব এই ফোন/ব্রাউজারেই থাকে। মাঝে মাঝে ব্যাকআপ নিন।</p></div></div>
+          <div class="panel-body setting-list">
+            <button id="backupBtn"><span class="si lime"><i data-icon="download"></i></span><div><b>ব্যাকআপ ডাউনলোড</b><small>সব মাসের হিসাব একটা ফাইলে</small></div></button>
+            <label><span class="si blue"><i data-icon="upload"></i></span><div><b>ব্যাকআপ ফেরত আনুন</b><small>আগের ব্যাকআপ ফাইল বাছুন</small></div><input type="file" id="restoreFile" accept=".json" hidden></label>
+            <button id="csvBtn"><span class="si amber"><i data-icon="table"></i></span><div><b>Excel এ নিন (CSV)</b><small>শুধু এই মাসের হিসাব</small></div></button>
+          </div>
+        </div>
+
+        <div class="panel danger-panel">
+          <div class="panel-head"><div><h3>সব ডাটা মুছুন</h3><p>সব মাসের হিসাব চিরতরে মুছে যাবে</p></div></div>
+          <div class="panel-body"><button class="btn danger" id="resetBtn">সব মুছে ফেলুন</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ====== বাজার যোগ / এডিট ====== -->
+<dialog id="entryDialog">
+  <form id="entryForm" method="dialog">
+    <div class="sheet-grip"></div>
+    <div class="dlg-head">
+      <div><span class="badge">বাজার</span><h2 id="entryTitle">নতুন বাজার</h2></div>
+      <button type="button" class="x" id="closeEntry" aria-label="বন্ধ"><i data-icon="x"></i></button>
+    </div>
+    <div class="dlg-body">
+      <label class="field"><span>তারিখ</span><input type="date" id="entryDate" required></label>
+      <div class="field-label">কী কী কিনলেন</div>
+      <div id="itemRows"></div>
+      <button type="button" class="add-row" id="addRow">＋ আরেকটা আইটেম</button>
+      <label class="field"><span>নোট (ঐচ্ছিক)</span><input id="entryNote" placeholder="যেমন: কারওয়ান বাজার থেকে"></label>
+    </div>
+    <div class="dlg-foot">
+      <div><small>মোট</small><strong id="entryTotal">৳০</strong></div>
+      <button type="submit" class="btn lime big">সেভ করুন</button>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="itemSuggest"></datalist>
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
